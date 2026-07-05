@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ML Model Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .section-label {
+      font-size: 0.72rem; font-weight: 700; color: #9ca3af;
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;
+    }
+    .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .model-card {
+      background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.2s; position: relative;
+    }
+    .model-card:hover { border-color: rgba(139,92,246,0.5); background: rgba(139,92,246,0.07); }
+    .model-card.selected { border-color: #8b5cf6; background: rgba(139,92,246,0.12); }
+    .model-card.loaded-active { border-color: #10b981; background: rgba(16,185,129,0.08); }
+    .model-card .mc-name { font-weight: 700; font-size: 0.88rem; color: #e0e0e0; margin-bottom: 3px; }
+    .model-card .mc-desc { font-size: 0.72rem; color: #6b7280; margin-bottom: 8px; line-height: 1.4; }
+    .mc-footer { display: flex; align-items: center; justify-content: space-between; }
+    .mc-size { font-size: 0.68rem; color: #4b5563; font-weight: 600; }
+    .mc-badge {
+      font-size: 0.62rem; padding: 2px 8px; border-radius: 10px; font-weight: 700;
+    }
+    .badge-nlp { background: #1e3a5f; color: #60a5fa; }
+    .badge-code { background: #1a3320; color: #34d399; }
+    .badge-downloaded { background: #14532d; color: #4ade80; }
+    .badge-loading { background: #1c1917; color: #f59e0b; }
+    .badge-loaded { background: #064e3b; color: #6ee7b7; }
+
+    .mc-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .btn-sm {
+      flex: 1; padding: 6px 10px; border-radius: 7px; border: none;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-download { background: #1e3a5f; color: #60a5fa; }
+    .btn-download:hover { background: #1d4ed8; color: #fff; }
+    .btn-load { background: #1a3320; color: #34d399; }
+    .btn-load:hover { background: #065f46; color: #fff; }
+    .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Download progress */
+    .dl-progress { margin-top: 8px; display: none; }
+    .dl-progress.visible { display: block; }
+    .dl-bar-wrap { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+    .dl-bar { height: 100%; background: linear-gradient(90deg,#8b5cf6,#06b6d4); border-radius: 2px; animation: slide 1.4s ease-in-out infinite; width: 35%; }
+    @keyframes slide { 0%{transform:translateX(-100%)} 100%{transform:translateX(380%)} }
+    .dl-label { font-size: 0.68rem; color: #f59e0b; margin-top: 4px; }
+
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 20px 0; }
+
+    #loaded-banner {
+      display: none; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; color: #6ee7b7;
+      font-weight: 600; margin-bottom: 16px;
+    }
+    #prompt-section { display: none; }
+
+    #submit-btn { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="background-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>ML Model <span class="gradient-text">Playground</span></h1>
+      <p>Download and load one model at a time to run inference.</p>
+    </header>
+
+    <main>
+      <div class="glass-panel">
+
+        <div class="section-label">Available Models</div>
+        <div class="model-grid" id="model-grid">
+          <!-- filled by JS -->
+        </div>
+
+        <hr class="divider"/>
+
+        <div id="loaded-banner"></div>
+
+        <div id="prompt-section">
+          <div class="section-label">Run Inference</div>
+          <div class="input-group" style="margin-top:8px;">
+            <textarea id="prompt" rows="5" placeholder="Enter your prompt..."></textarea>
+          </div>
+          <button id="submit-btn">
+            <span class="btn-text">Generate</span>
+            <div class="spinner hidden"></div>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="glass-panel result-panel hidden" id="result-container">
+        <h2>Result</h2>
+        <div id="result-content"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
